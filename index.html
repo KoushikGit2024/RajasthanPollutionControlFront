@@ -1,0 +1,1117 @@
+<!-- 
+<style>
+  :root {
+    --teal: #00c49a;
+    --blue: #4a8ef5;
+    --amber: #f59e0b;
+    --rose: #e05c7a;
+    --violet: #9b87f5;
+    --muted: var(--color-text-secondary);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-mono, 'JetBrains Mono', monospace); }
+  .dash { padding: 1rem 0; }
+  .hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; flex-wrap: wrap; gap: 8px; }
+  .hdr-title { font-size: 13px; font-weight: 500; color: var(--color-text-primary); letter-spacing: 0.04em; }
+  .hdr-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); display: inline-block; margin-right: 6px; animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .tag { display: inline-block; font-size: 10px; font-weight: 500; padding: 2px 7px; border-radius: 4px; border: 0.5px solid; letter-spacing: 0.05em; }
+  .tag-teal { color: var(--teal); border-color: var(--teal); background: rgba(0,196,154,0.08); }
+  .tag-blue { color: var(--blue); border-color: var(--blue); background: rgba(74,142,245,0.08); }
+  .tag-amber { color: var(--amber); border-color: var(--amber); background: rgba(245,158,11,0.08); }
+  .tag-rose { color: var(--rose); border-color: var(--rose); background: rgba(224,92,122,0.08); }
+  .tag-violet { color: var(--violet); border-color: var(--violet); background: rgba(155,135,245,0.08); }
+  .metrics { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; margin-bottom: 1rem; }
+  .metric { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 12px; }
+  .metric-label { font-size: 10px; color: var(--muted); letter-spacing: 0.06em; margin-bottom: 4px; }
+  .metric-val { font-size: 20px; font-weight: 500; color: var(--color-text-primary); line-height: 1; }
+  .metric-unit { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .metric-delta { font-size: 10px; margin-top: 3px; }
+  .panel { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem; margin-bottom: 12px; }
+  .panel-title { font-size: 11px; font-weight: 500; color: var(--muted); letter-spacing: 0.08em; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin-bottom: 12px; }
+  .node-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 0.5px solid var(--color-border-tertiary); font-size: 12px; }
+  .node-row:last-child { border-bottom: none; }
+  .node-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .node-name { flex: 1; color: var(--color-text-primary); font-weight: 500; }
+  .node-val { color: var(--color-text-primary); min-width: 52px; text-align: right; }
+  .node-conf { font-size: 10px; color: var(--muted); min-width: 36px; text-align: right; }
+  .conf-bar { height: 3px; border-radius: 2px; background: var(--color-border-tertiary); margin-top: 3px; }
+  .conf-fill { height: 3px; border-radius: 2px; }
+  .alert-box { border-radius: var(--border-radius-md); padding: 8px 10px; font-size: 11px; margin-bottom: 6px; border: 0.5px solid; }
+  .alert-normal { background: rgba(0,196,154,0.07); border-color: rgba(0,196,154,0.3); color: var(--teal); }
+  .alert-warn { background: rgba(245,158,11,0.07); border-color: rgba(245,158,11,0.3); color: var(--amber); }
+  .alert-crit { background: rgba(224,92,122,0.09); border-color: rgba(224,92,122,0.35); color: var(--rose); animation: flashborder 1s infinite; }
+  @keyframes flashborder { 0%,100%{opacity:1} 50%{opacity:0.5} }
+  .progress-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 11px; }
+  .progress-label { color: var(--muted); min-width: 80px; }
+  .progress-bar { flex: 1; height: 4px; background: var(--color-border-tertiary); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 4px; border-radius: 2px; transition: width 0.8s ease; }
+  .progress-val { color: var(--color-text-primary); min-width: 32px; text-align: right; font-weight: 500; }
+  .map-canvas { width: 100%; height: 220px; border-radius: var(--border-radius-md); display: block; background: var(--color-background-secondary); }
+  .fl-round { display: flex; align-items: center; justify-content: space-between; font-size: 11px; padding: 5px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .fl-round:last-child { border-bottom: none; }
+  .wind-arrow { font-size: 22px; display: inline-block; transition: transform 0.8s ease; }
+  .btn { background: transparent; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 5px 12px; font-size: 11px; font-family: var(--font-mono, monospace); cursor: pointer; color: var(--color-text-primary); transition: background 0.2s; }
+  .btn:hover { background: var(--color-background-secondary); }
+  .btn-alert { border-color: rgba(224,92,122,0.5); color: var(--rose); }
+  .btn-alert:hover { background: rgba(224,92,122,0.07); }
+  .mode-badge { font-size: 10px; padding: 1px 6px; border-radius: 3px; font-weight: 500; }
+  .mode-normal { background: rgba(0,196,154,0.1); color: var(--teal); }
+  .mode-alert { background: rgba(224,92,122,0.1); color: var(--rose); }
+  .sparkline { display: flex; align-items: flex-end; gap: 2px; height: 28px; }
+  .spark-bar { flex: 1; border-radius: 1px; min-width: 3px; transition: height 0.4s ease, background 0.4s ease; }
+  .cpcb-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  .cpcb-pill { font-size: 10px; padding: 3px 8px; border-radius: 20px; border: 0.5px solid var(--color-border-tertiary); color: var(--color-text-secondary); }
+  .tab-bar { display: flex; gap: 4px; margin-bottom: 10px; }
+  .tab-btn { font-size: 11px; padding: 4px 10px; border-radius: var(--border-radius-md); border: 0.5px solid transparent; cursor: pointer; font-family: var(--font-mono, monospace); color: var(--muted); background: transparent; transition: all 0.15s; }
+  .tab-btn.active { background: var(--color-background-secondary); color: var(--color-text-primary); border-color: var(--color-border-secondary); }
+  .log-line { font-size: 10px; color: var(--muted); padding: 3px 0; border-bottom: 0.5px solid var(--color-border-tertiary); display: flex; gap: 8px; }
+  .log-line:last-child { border-bottom: none; }
+  .log-time { color: var(--teal); flex-shrink: 0; }
+  .log-msg { color: var(--color-text-secondary); }
+  .log-warn { color: var(--amber); }
+  .log-crit { color: var(--rose); }
+</style>
+
+<div class="dash">
+  <div class="hdr">
+    <div>
+      <div class="hdr-title"><span class="live-dot"></span>AQ Intelligence Network — Live Monitor</div>
+      <div class="hdr-sub">NIT Agartala · EE Dept · Revised Architecture 2025</div>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+      <span class="tag tag-teal">LoRa + Meshtastic</span>
+      <span class="tag tag-blue">Federated Learning</span>
+      <span class="tag tag-amber">CPCB Anchored</span>
+      <span id="clock" style="font-size:11px;color:var(--muted);"></span>
+    </div>
+  </div>
+
+  <div class="metrics">
+    <div class="metric">
+      <div class="metric-label">FUSED PM2.5</div>
+      <div class="metric-val" id="m-pm25" style="color:var(--teal)">--</div>
+      <div class="metric-unit">µg/m³ (IDW)</div>
+      <div class="metric-delta" id="m-pm25d"></div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">FUSED PM10</div>
+      <div class="metric-val" id="m-pm10" style="color:var(--blue)">--</div>
+      <div class="metric-unit">µg/m³</div>
+      <div class="metric-delta" id="m-pm10d"></div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">NODES ACTIVE</div>
+      <div class="metric-val" id="m-nodes" style="color:var(--violet)">--</div>
+      <div class="metric-unit">of 7 total</div>
+      <div class="metric-delta" id="m-mode-badge"></div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">AQI (NAAQs)</div>
+      <div class="metric-val" id="m-aqi">--</div>
+      <div class="metric-unit" id="m-aqicat"></div>
+      <div class="metric-delta" id="m-aqid"></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <div class="panel-title">
+        <svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="5" cy="5" r="1.5" fill="currentColor"/></svg>
+        NODE STATUS
+      </div>
+      <div id="node-list"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">
+        <svg width="10" height="10" viewBox="0 0 10 10"><rect x="1" y="3" width="8" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M3 3V2M7 3V2" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>
+        ALERTS &amp; EVENTS
+      </div>
+      <div id="alert-log"></div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-bottom:12px;">
+    <div class="panel-title" style="justify-content:space-between;">
+      <span>
+        <svg width="10" height="10" viewBox="0 0 10 10" style="margin-right:6px;"><rect x="1" y="1" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M3 5h4M5 3v4" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>
+        SPATIAL HEATMAP — IDW FUSED PM2.5
+      </span>
+      <button class="btn btn-alert" id="spike-btn" onclick="triggerSpike()">Simulate PM2.5 Spike ↗</button>
+    </div>
+    <canvas id="heatmap" class="map-canvas"></canvas>
+    <div style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:10px;color:var(--muted);">
+      <span>0</span>
+      <div style="flex:1;height:4px;border-radius:2px;background:linear-gradient(to right,#1a3a2a,#00c49a,#f59e0b,#e05c7a);"></div>
+      <span>150+ µg/m³</span>
+      <span style="margin-left:10px;">Wind:</span>
+      <span class="wind-arrow" id="wind-arrow">↑</span>
+      <span id="wind-info" style="color:var(--color-text-primary);font-weight:500;"></span>
+    </div>
+  </div>
+
+  <div class="grid3">
+    <div class="panel">
+      <div class="panel-title">
+        <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 8L5 2L8 8" stroke="currentColor" stroke-width="1.1" fill="none" stroke-linejoin="round"/><path d="M3 6h4" stroke="currentColor" stroke-width="1.1"/></svg>
+        FEDERATED LEARNING
+      </div>
+      <div id="fl-panel"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">
+        <svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M5 3v2l1.5 1.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>
+        CPCB ANCHOR — LAYER 0
+      </div>
+      <div id="cpcb-panel"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">
+        <svg width="10" height="10" viewBox="0 0 10 10"><path d="M1 5h2l2-3 2 6 1-3h1" stroke="currentColor" stroke-width="1.1" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        PM2.5 TREND (24h)
+      </div>
+      <div style="margin-top:4px;">
+        <canvas id="trendChart" role="img" aria-label="PM2.5 trend over last 24 hours" style="width:100%;height:120px;"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title" style="justify-content:space-between;">
+      <span>SYSTEM LOG</span>
+      <span style="font-size:10px;color:var(--muted);" id="log-ts"></span>
+    </div>
+    <div id="sys-log"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const NODES = [
+  { id:'M-01', type:'major', name:'Major Hub α', lat:0.75, lng:0.3, base:38, gasCapable:true },
+  { id:'M-02', type:'major', name:'Major Hub β', lat:0.25, lng:0.65, base:52, gasCapable:true },
+  { id:'N-01', type:'minor', name:'Node 01', lat:0.55, lng:0.18, base:33 },
+  { id:'N-02', type:'minor', name:'Node 02', lat:0.82, lng:0.55, base:45 },
+  { id:'N-03', type:'minor', name:'Node 03', lat:0.45, lng:0.45, base:41 },
+  { id:'N-04', type:'minor', name:'Node 04', lat:0.15, lng:0.35, base:29 },
+  { id:'N-05', type:'minor', name:'Node 05', lat:0.60, lng:0.80, base:58 },
+];
+
+const COLORS = { major:'#4a8ef5', minor:'#00c49a', alert:'#e05c7a', muted:'#9b87f5' };
+let nodeState = NODES.map(n => ({ ...n, pm25: n.base, pm10: n.base * 1.6, conf: 0.72 + Math.random()*0.24, mode:'normal', active: true, drift: (Math.random()-0.5)*0.04 }));
+let alertMode = false, alertNodeIdx = -1, alertCountdown = 0;
+let ticks = 0, windDir = 220, windSpeed = 3.2;
+let flRound = 3, flAccuracy = 0.78;
+let logLines = [];
+let pm25History = Array(24).fill(null).map((_,i) => 35 + Math.sin(i/4)*12 + Math.random()*6);
+let trendChart = null;
+
+function pm25Color(v) {
+  if(v < 30) return '#00c49a';
+  if(v < 60) return '#4a8ef5';
+  if(v < 90) return '#f59e0b';
+  if(v < 120) return '#e05c7a';
+  return '#9b3fa0';
+}
+
+function aqi(pm25) {
+  if(pm25 < 12) return [Math.round(pm25*4.17), 'Good', '#00c49a'];
+  if(pm25 < 35.4) return [Math.round(51+(pm25-12)*2.1), 'Moderate', '#f59e0b'];
+  if(pm25 < 55.4) return [Math.round(101+(pm25-35.4)*2.5), 'Sensitive', '#f59e0b'];
+  if(pm25 < 150.4) return [Math.round(151+(pm25-55.4)*0.99), 'Unhealthy', '#e05c7a'];
+  return [200, 'Very Unhealthy', '#9b3fa0'];
+}
+
+function idwFuse(nodes) {
+  let sumW = 0, sumWV = 0;
+  const cx = 0.5, cy = 0.5;
+  nodes.filter(n => n.active).forEach(n => {
+    const d = Math.sqrt((n.lat-cy)**2 + (n.lng-cx)**2) + 0.001;
+    const w = (1/(d*d)) * n.conf;
+    sumW += w; sumWV += w * n.pm25;
+  });
+  return sumW > 0 ? sumWV/sumW : 0;
+}
+
+function updateNodes() {
+  ticks++;
+  windDir += (Math.random()-0.5)*8;
+  windSpeed = Math.max(1, Math.min(8, windSpeed + (Math.random()-0.5)*0.5));
+
+  nodeState.forEach((n, i) => {
+    const noise = (Math.random()-0.5)*4;
+    const trend = Math.sin(ticks/20 + i)*3;
+    n.pm25 = Math.max(5, n.base + noise + trend + (alertMode && i===alertNodeIdx ? 80 : 0));
+    n.pm10 = n.pm25 * (1.5 + Math.random()*0.3);
+    n.conf = Math.min(0.99, n.conf + n.drift);
+    if(n.conf < 0.5) n.conf = 0.5; if(n.conf > 0.99) n.conf = 0.99;
+    n.mode = (alertMode && alertCountdown > 0) ? 'alert' : 'normal';
+  });
+
+  if(alertMode && alertCountdown > 0) {
+    alertCountdown--;
+    if(alertCountdown === 0) { alertMode = false; alertNodeIdx = -1; addLog('info','Alert mode deactivated — returning to 5-min sampling'); }
+  }
+
+  if(ticks % 12 === 0) {
+    flRound++; flAccuracy = Math.min(0.97, flAccuracy + 0.004 + Math.random()*0.003);
+    addLog('fl', `FL round ${flRound} complete — global model accuracy ${(flAccuracy*100).toFixed(1)}%`);
+  }
+
+  const fpm = idwFuse(nodeState);
+  pm25History.push(Math.round(fpm));
+  if(pm25History.length > 24) pm25History.shift();
+}
+
+function addLog(type, msg) {
+  const now = new Date();
+  const ts = now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0')+':'+now.getSeconds().toString().padStart(2,'0');
+  logLines.unshift({ ts, type, msg });
+  if(logLines.length > 8) logLines.pop();
+}
+
+function triggerSpike() {
+  alertMode = true;
+  alertNodeIdx = Math.floor(Math.random()*nodeState.length);
+  alertCountdown = 20;
+  const nname = nodeState[alertNodeIdx].name;
+  addLog('crit', `PM2.5 spike detected at ${nname} — broadcasting wake signal`);
+  addLog('warn', 'All neighbours switching to 30-sec adaptive sampling');
+}
+
+function renderAll() {
+  const fpm25 = Math.round(idwFuse(nodeState));
+  const fpm10 = Math.round(nodeState.filter(n=>n.active).reduce((a,n)=>a+n.pm10,0)/nodeState.filter(n=>n.active).length);
+  const [aqiVal, aqiCat, aqiColor] = aqi(fpm25);
+  const activeCount = nodeState.filter(n=>n.active).length;
+  const alertCount = nodeState.filter(n=>n.mode==='alert').length;
+
+  document.getElementById('m-pm25').textContent = fpm25;
+  document.getElementById('m-pm25').style.color = pm25Color(fpm25);
+  document.getElementById('m-pm25d').innerHTML = `<span style="color:${alertMode?'#e05c7a':'#9b87f5'};font-size:10px;">${alertMode?'⚠ alert mode':'▲ IDW weighted'}</span>`;
+  document.getElementById('m-pm10').textContent = fpm10;
+  document.getElementById('m-nodes').textContent = activeCount;
+  document.getElementById('m-mode-badge').innerHTML = alertCount > 0 ? `<span class="mode-badge mode-alert">${alertCount} in alert mode</span>` : `<span class="mode-badge mode-normal">all normal</span>`;
+  document.getElementById('m-aqi').textContent = aqiVal;
+  document.getElementById('m-aqi').style.color = aqiColor;
+  document.getElementById('m-aqicat').textContent = aqiCat;
+  document.getElementById('m-aqid').innerHTML = `<span style="font-size:10px;color:${aqiColor};">${aqiCat}</span>`;
+
+  const now = new Date();
+  document.getElementById('clock').textContent = now.toLocaleTimeString();
+
+  const windDeg = windDir % 360;
+  document.getElementById('wind-arrow').style.transform = `rotate(${windDeg}deg)`;
+  document.getElementById('wind-info').textContent = `${Math.round(windDeg)}° @ ${windSpeed.toFixed(1)} m/s`;
+
+  const nl = document.getElementById('node-list');
+  nl.innerHTML = nodeState.map(n => {
+    const col = n.type==='major' ? COLORS.major : (n.mode==='alert' ? COLORS.alert : COLORS.minor);
+    const confPct = Math.round(n.conf*100);
+    return `<div class="node-row">
+      <div class="node-dot" style="background:${col};${n.mode==='alert'?'box-shadow:0 0 4px '+col+';':''}"></div>
+      <div style="flex:1;">
+        <div style="display:flex;align-items:center;gap:5px;"><span class="node-name">${n.name}</span><span class="tag ${n.type==='major'?'tag-blue':'tag-teal'}" style="font-size:9px;">${n.type}</span>${n.mode==='alert'?'<span class="tag tag-rose" style="font-size:9px;">ALERT</span>':''}</div>
+        <div class="conf-bar"><div class="conf-fill" style="width:${confPct}%;background:${col};"></div></div>
+      </div>
+      <div style="text-align:right;">
+        <div class="node-val" style="color:${pm25Color(n.pm25)};">${Math.round(n.pm25)} µg</div>
+        <div class="node-conf">conf ${confPct}%</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const al = document.getElementById('alert-log');
+  if(alertMode) {
+    al.innerHTML = `<div class="alert-box alert-crit">⚠ ALERT MODE ACTIVE — ${nodeState.filter(n=>n.mode==='alert').length} nodes at 30s sampling (${alertCountdown} ticks remaining)</div>` +
+    logLines.slice(0,4).map(l=>`<div class="log-line"><span class="log-time">${l.ts}</span><span class="log-${l.type}">${l.msg}</span></div>`).join('');
+  } else {
+    const alertLogs = logLines.filter(l=>l.type!=='fl').slice(0,4);
+    const recentFl = logLines.filter(l=>l.type==='fl')[0];
+    al.innerHTML = (alertLogs.length === 0 ? '<div class="alert-box alert-normal">All nodes operating normally — 5-min sampling interval</div>' : '') +
+      alertLogs.map(l=>`<div class="log-line"><span class="log-time">${l.ts}</span><span class="log-${l.type}">${l.msg}</span></div>`).join('') +
+      (recentFl ? `<div class="log-line"><span class="log-time">${recentFl.ts}</span><span class="log-fl" style="color:var(--violet);">${recentFl.msg}</span></div>` : '');
+  }
+
+  const fl = document.getElementById('fl-panel');
+  fl.innerHTML = `
+    <div class="progress-row"><span class="progress-label">Global Accuracy</span><div class="progress-bar"><div class="progress-fill" style="width:${Math.round(flAccuracy*100)}%;background:var(--violet);"></div></div><span class="progress-val" style="color:var(--violet);">${(flAccuracy*100).toFixed(1)}%</span></div>
+    <div class="progress-row"><span class="progress-label">M-01 Δw sent</span><div class="progress-bar"><div class="progress-fill" style="width:${Math.round(nodeState[0].conf*100)}%;background:var(--blue);"></div></div><span class="progress-val">${Math.round(nodeState[0].conf*100)}%</span></div>
+    <div class="progress-row"><span class="progress-label">M-02 Δw sent</span><div class="progress-bar"><div class="progress-fill" style="width:${Math.round(nodeState[1].conf*100)}%;background:var(--blue);"></div></div><span class="progress-val">${Math.round(nodeState[1].conf*100)}%</span></div>
+    <div style="margin-top:8px;padding-top:8px;border-top:0.5px solid var(--color-border-tertiary);">
+      ${[3,4,5,6,7].map(r=>
+        `<div class="fl-round"><span style="color:var(--muted);">Round ${r}</span><span style="color:${r<=flRound?'var(--violet)':'var(--color-border-tertiary)'};">${r<=flRound ? (0.74+r*0.004).toFixed(3) : '—'}</span><span style="color:var(--muted);">${r===flRound?'← current':r<flRound?'✓':''}</span></div>`
+      ).join('')}
+    </div>
+    <div style="margin-top:6px;font-size:10px;color:var(--muted);">FedAvg cycle: 6h · Model: INT8 MLP ≤64n</div>`;
+
+  const cpcb = document.getElementById('cpcb-panel');
+  const refPm25 = Math.round(fpm25 * 0.92 + 2);
+  const refPm10 = Math.round(fpm10 * 0.94 + 1.5);
+  cpcb.innerHTML = `
+    <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">Reference anchor · last sync 47 min ago</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;">
+      <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:8px;">
+        <div style="font-size:10px;color:var(--muted);">CPCB PM2.5</div>
+        <div style="font-size:16px;font-weight:500;color:var(--color-text-primary);">${refPm25}</div>
+        <div style="font-size:10px;color:var(--muted);">µg/m³</div>
+      </div>
+      <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:8px;">
+        <div style="font-size:10px;color:var(--muted);">CPCB PM10</div>
+        <div style="font-size:16px;font-weight:500;color:var(--color-text-primary);">${refPm10}</div>
+        <div style="font-size:10px;color:var(--muted);">µg/m³</div>
+      </div>
+    </div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Correction factors applied:</div>
+    ${nodeState.filter(n=>n.type==='major').map(n=>`
+      <div class="progress-row"><span class="progress-label" style="min-width:60px;">${n.id}</span>
+      <div class="progress-bar"><div class="progress-fill" style="width:${Math.round(n.conf*100)}%;background:var(--teal);"></div></div>
+      <span class="progress-val" style="color:var(--teal);">×${(0.92+n.conf*0.08).toFixed(3)}</span></div>`).join('')}
+    <div class="cpcb-row"><span class="cpcb-pill">NO₂: ${(30+Math.random()*3).toFixed(1)} µg</span><span class="cpcb-pill">SO₂: ${(12+Math.random()*2).toFixed(1)} µg</span><span class="cpcb-pill">O₃: ${(45+Math.random()*4).toFixed(1)} µg</span></div>`;
+
+  const sl = document.getElementById('sys-log');
+  document.getElementById('log-ts').textContent = new Date().toLocaleTimeString();
+  sl.innerHTML = logLines.slice(0,6).map(l=>`<div class="log-line"><span class="log-time">${l.ts}</span><span class="log-${l.type==='crit'?'crit':l.type==='warn'?'warn':l.type==='fl'?'fl':''}" style="${l.type==='fl'?'color:var(--violet);':''}">${l.msg}</span></div>`).join('') || '<div style="font-size:11px;color:var(--muted);padding:4px 0;">No events yet — system nominal</div>';
+
+  drawHeatmap();
+  updateTrend();
+}
+
+function drawHeatmap() {
+  const canvas = document.getElementById('heatmap');
+  if(!canvas) return;
+  const W = canvas.offsetWidth || 400, H = 220;
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  const isDark = matchMedia('(prefers-color-scheme: dark)').matches;
+  ctx.fillStyle = isDark ? '#1a1f2e' : '#f4f5f7';
+  ctx.fillRect(0,0,W,H);
+
+  const res = 40;
+  for(let ix=0; ix<res; ix++) {
+    for(let iy=0; iy<res; iy++) {
+      const nx = ix/res, ny = iy/res;
+      let sumW=0, sumWV=0;
+      nodeState.filter(n=>n.active).forEach(n => {
+        const d = Math.sqrt((n.lat-ny)**2+(n.lng-nx)**2)+0.001;
+        const w = (1/(d*d))*n.conf;
+        sumW+=w; sumWV+=w*n.pm25;
+      });
+      const val = sumW>0 ? sumWV/sumW : 0;
+      const t = Math.min(1, val/120);
+      let r,g,b;
+      if(t<0.33) { r=Math+Math.round(t*3*74); g=196-Math.round(t*3*40); b=154-Math.round(t*3*100); }
+      else if(t<0.66) { r=74+Math.round((t-0.33)*3*171); g=156-Math.round((t-0.33)*3*0); b=54-Math.round((t-0.33)*3*30); }
+      else { r=245+Math.round((t-0.66)*3*-21); g=158-Math.round((t-0.66)*3*158); b=24-Math.round((t-0.66)*3*2); }
+      ctx.fillStyle = `rgba(${r},${g},${b},0.6)`;
+      ctx.fillRect(Math.round(ix*W/res), Math.round(iy*H/res), Math.ceil(W/res)+1, Math.ceil(H/res)+1);
+    }
+  }
+
+  nodeState.forEach(n => {
+    const x = n.lng*W, y = n.lat*H;
+    const col = n.type==='major' ? COLORS.major : (n.mode==='alert' ? COLORS.alert : COLORS.minor);
+    ctx.beginPath(); ctx.arc(x,y,n.type==='major'?7:5,0,Math.PI*2);
+    ctx.fillStyle = isDark ? '#1a1f2e' : '#fff';
+    ctx.fill();
+    ctx.strokeStyle = col; ctx.lineWidth = n.mode==='alert'?2.5:1.5;
+    ctx.stroke();
+    if(n.mode==='alert') {
+      ctx.beginPath(); ctx.arc(x,y,10,0,Math.PI*2);
+      ctx.strokeStyle = COLORS.alert+'80'; ctx.lineWidth=1; ctx.stroke();
+    }
+    ctx.fillStyle = isDark ? '#e2e8f0' : '#1a1f2e';
+    ctx.font = '9px monospace'; ctx.textAlign='center';
+    ctx.fillText(n.id, x, y-9);
+  });
+
+  const windRad = (windDir-90) * Math.PI/180;
+  const cx=W*0.92, cy2=H*0.12, len=22;
+  ctx.strokeStyle = '#aaa'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(cx,cy2); ctx.lineTo(cx+Math.cos(windRad)*len, cy2+Math.sin(windRad)*len); ctx.stroke();
+  ctx.fillStyle = '#aaa';
+  ctx.beginPath(); const tx=cx+Math.cos(windRad)*len, ty=cy2+Math.sin(windRad)*len;
+  const ar=Math.atan2(ty-cy2,tx-cx);
+  ctx.moveTo(tx,ty); ctx.lineTo(tx-8*Math.cos(ar-0.4),ty-8*Math.sin(ar-0.4)); ctx.lineTo(tx-8*Math.cos(ar+0.4),ty-8*Math.sin(ar+0.4)); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#aaa'; ctx.font='9px monospace'; ctx.textAlign='right';
+  ctx.fillText(`${Math.round(windSpeed*10)/10}m/s`, cx-4, cy2+4);
+}
+
+function updateTrend() {
+  if(!trendChart) return;
+  const lbl = pm25History.map((_,i) => {
+    const h = new Date().getHours() - 23 + i;
+    return ((h+24)%24).toString().padStart(2,'0')+':00';
+  });
+  trendChart.data.labels = lbl;
+  trendChart.data.datasets[0].data = pm25History;
+  trendChart.data.datasets[0].borderColor = pm25Color(pm25History[pm25History.length-1]);
+  trendChart.update('none');
+}
+
+function initTrend() {
+  const canvas = document.getElementById('trendChart');
+  if(!canvas || !window.Chart) return;
+  const isDark = matchMedia('(prefers-color-scheme: dark)').matches;
+  trendChart = new Chart(canvas, {
+    type:'line',
+    data:{
+      labels: pm25History.map((_,i)=>i),
+      datasets:[{
+        label:'PM2.5', data: pm25History,
+        borderColor:'#00c49a', borderWidth:1.5,
+        pointRadius:0, fill:true,
+        backgroundColor: isDark ? 'rgba(0,196,154,0.08)' : 'rgba(0,196,154,0.06)',
+        tension:0.4
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:{
+        callbacks:{ label: ctx=>`PM2.5: ${Math.round(ctx.raw)} µg/m³` }
+      }},
+      scales:{
+        x:{ display:false },
+        y:{ display:true, ticks:{ color: isDark?'#64748b':'#888', font:{size:9,family:'monospace'}, maxTicksLimit:4, callback:v=>v+'µg' }, grid:{ color: isDark?'rgba(255,255,255,0.05)':'rgba(0,0,0,0.05)' }, border:{display:false} }
+      }
+    }
+  });
+}
+
+addLog('info','Network initialised — 7 nodes online');
+addLog('info','CPCB API sync completed');
+addLog('fl','FL global model loaded — round 3 baseline');
+
+setTimeout(()=>{ initTrend(); renderAll(); }, 200);
+setInterval(()=>{ updateNodes(); renderAll(); }, 2000);
+</script> -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AQ Intelligence Network - Live Monitor</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      /* High-Energy Neon Palette */
+      --bg-base: #0a0a0f;
+      --bg-panel: #13131a;
+      --bg-panel-hover: #1c1c26;
+      
+      --teal: #00f0ff;
+      --blue: #3388ff;
+      --amber: #ffaa00;
+      --rose: #ff0055;
+      --violet: #b026ff;
+      
+      --text-primary: #f8f9fa;
+      --text-secondary: #a0a0b0;
+      --border-light: rgba(255, 255, 255, 0.08);
+      --border-focus: rgba(255, 255, 255, 0.15);
+      
+      --font-mono: 'JetBrains Mono', monospace;
+      --font-sans: 'Inter', sans-serif;
+      
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      
+      --glow-teal: 0 0 12px rgba(0, 240, 255, 0.25);
+      --glow-rose: 0 0 15px rgba(255, 0, 85, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body { 
+      font-family: var(--font-mono); 
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      padding: 1.5rem;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .dash { max-width: 1400px; margin: 0 auto; }
+
+    /* Header Setup */
+    .hdr { 
+      display: flex; align-items: flex-end; justify-content: space-between; 
+      margin-bottom: 1.5rem; flex-wrap: wrap; gap: 12px;
+      padding-bottom: 1rem; border-bottom: 1px solid var(--border-light);
+    }
+    .hdr-title { font-family: var(--font-sans); font-size: 18px; font-weight: 600; letter-spacing: 0.02em; display: flex; align-items: center; }
+    .hdr-sub { font-size: 12px; color: var(--text-secondary); margin-top: 4px; font-family: var(--font-mono); }
+    
+    .live-dot { 
+      width: 8px; height: 8px; border-radius: 50%; background: var(--teal); 
+      display: inline-block; margin-right: 10px; box-shadow: var(--glow-teal);
+      animation: pulse 2s infinite ease-in-out; 
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.85); } }
+
+    /* Tags */
+    .tag { display: inline-flex; align-items: center; font-size: 10px; font-weight: 700; padding: 4px 8px; border-radius: var(--radius-sm); letter-spacing: 0.05em; text-transform: uppercase; }
+    .tag-teal { color: var(--teal); background: rgba(0, 240, 255, 0.1); border: 1px solid rgba(0, 240, 255, 0.2); }
+    .tag-blue { color: var(--blue); background: rgba(51, 136, 255, 0.1); border: 1px solid rgba(51, 136, 255, 0.2); }
+    .tag-amber { color: var(--amber); background: rgba(255, 170, 0, 0.1); border: 1px solid rgba(255, 170, 0, 0.2); }
+    .tag-rose { color: var(--rose); background: rgba(255, 0, 85, 0.1); border: 1px solid rgba(255, 0, 85, 0.2); box-shadow: var(--glow-rose); }
+    .tag-violet { color: var(--violet); background: rgba(176, 38, 255, 0.1); border: 1px solid rgba(176, 38, 255, 0.2); }
+
+    /* Core Layout Grids */
+    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 1.5rem; }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-bottom: 12px; }
+
+    /* Panels & Metrics */
+    .panel { 
+      background: var(--bg-panel); border: 1px solid var(--border-light); 
+      border-radius: var(--radius-md); padding: 1.25rem; 
+      transition: border-color 0.3s;
+    }
+    .panel:hover { border-color: var(--border-focus); }
+    
+    .panel-title { 
+      font-family: var(--font-sans); font-size: 11px; font-weight: 600; color: var(--text-secondary); 
+      letter-spacing: 0.1em; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; text-transform: uppercase;
+    }
+    .panel-title svg { color: var(--text-secondary); opacity: 0.8; }
+
+    .metric { background: var(--bg-panel); border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 16px; position: relative; overflow: hidden; }
+    .metric::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 2px; }
+    .metric:nth-child(1)::before { background: var(--teal); box-shadow: var(--glow-teal); }
+    .metric:nth-child(2)::before { background: var(--blue); }
+    .metric:nth-child(3)::before { background: var(--violet); }
+    .metric:nth-child(4)::before { background: var(--amber); }
+
+    .metric-label { font-family: var(--font-sans); font-size: 11px; color: var(--text-secondary); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; }
+    .metric-val { font-size: 32px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; text-shadow: 0 0 10px currentColor; }
+    .metric-unit { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+    .metric-delta { font-size: 11px; margin-top: 8px; }
+
+    /* Nodes & Lists */
+    .node-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border-light); font-size: 13px; }
+    .node-row:last-child { border-bottom: none; }
+    .node-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .node-name { flex: 1; font-weight: 500; font-family: var(--font-sans); }
+    .node-val { font-weight: 700; min-width: 60px; text-align: right; }
+    .node-conf { font-size: 11px; color: var(--text-secondary); min-width: 45px; text-align: right; }
+    
+    .conf-bar { height: 4px; border-radius: 2px; background: rgba(255,255,255,0.05); margin-top: 6px; overflow: hidden; }
+    .conf-fill { height: 100%; border-radius: 2px; transition: width 0.3s ease; }
+
+    /* Progress bars */
+    .progress-row { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; font-size: 12px; }
+    .progress-label { color: var(--text-secondary); min-width: 90px; }
+    .progress-bar { flex: 1; height: 4px; background: rgba(255,255,255,0.05); border-radius: 2px; overflow: hidden; }
+    .progress-fill { height: 100%; transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1); }
+    .progress-val { font-weight: 700; min-width: 40px; text-align: right; }
+
+    /* Alerts */
+    .alert-box { border-radius: var(--radius-sm); padding: 12px; font-size: 12px; margin-bottom: 10px; border: 1px solid; font-weight: 500; }
+    .alert-normal { background: rgba(0, 240, 255, 0.05); border-color: rgba(0, 240, 255, 0.3); color: var(--teal); }
+    .alert-crit { background: rgba(255, 0, 85, 0.08); border-color: rgba(255, 0, 85, 0.4); color: var(--rose); box-shadow: inset 0 0 15px rgba(255,0,85,0.1); animation: flashborder 1.5s infinite alternate; }
+    @keyframes flashborder { 0% { border-color: rgba(255,0,85,0.2); } 100% { border-color: rgba(255,0,85,0.8); } }
+
+    .mode-badge { font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 700; text-transform: uppercase; }
+    .mode-normal { background: rgba(0, 240, 255, 0.1); color: var(--teal); }
+    .mode-alert { background: rgba(255, 0, 85, 0.15); color: var(--rose); box-shadow: var(--glow-rose); }
+
+    /* Heatmap */
+    .map-canvas { width: 100%; height: 260px; border-radius: var(--radius-md); display: block; background: #000; border: 1px solid var(--border-light); image-rendering: pixelated; }
+    .wind-arrow { font-size: 18px; display: inline-block; transition: transform 0.8s ease; margin: 0 4px; }
+
+    /* Buttons */
+    .btn { background: rgba(255,255,255,0.03); border: 1px solid var(--border-focus); border-radius: var(--radius-sm); padding: 6px 14px; font-size: 12px; font-weight: 600; font-family: var(--font-sans); cursor: pointer; color: var(--text-primary); transition: all 0.2s; text-transform: uppercase; letter-spacing: 0.05em; }
+    .btn:hover { background: rgba(255,255,255,0.08); }
+    .btn-alert { border-color: rgba(255,0,85,0.4); color: var(--rose); }
+    .btn-alert:hover { background: rgba(255,0,85,0.15); box-shadow: var(--glow-rose); border-color: var(--rose); }
+
+    /* Logs */
+    .log-line { font-size: 11px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.03); display: flex; gap: 12px; }
+    .log-line:last-child { border-bottom: none; }
+    .log-time { color: var(--teal); flex-shrink: 0; opacity: 0.8; }
+    .log-msg { color: var(--text-secondary); }
+    .log-warn { color: var(--amber); }
+    .log-crit { color: var(--rose); font-weight: 500; text-shadow: 0 0 5px rgba(255,0,85,0.4); }
+    .log-fl { color: var(--violet); }
+
+    .fl-round { display: flex; align-items: center; justify-content: space-between; font-size: 12px; padding: 6px 0; border-bottom: 1px solid var(--border-light); }
+    .fl-round:last-child { border-bottom: none; }
+
+    .cpcb-pill { font-size: 11px; padding: 4px 10px; border-radius: 20px; border: 1px solid var(--border-light); color: var(--text-secondary); background: rgba(255,255,255,0.02); }
+  </style>
+</head>
+<body>
+
+<div class="dash">
+  <div class="hdr">
+    <div>
+      <div class="hdr-title"><span class="live-dot"></span>AQ Intelligence Network</div>
+      <div class="hdr-sub">Agartala Hub · EE Dept · Revised Architecture 2025</div>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+      <span class="tag tag-teal">LoRa Mesh</span>
+      <span class="tag tag-violet">Federated Learning</span>
+      <span class="tag tag-amber">CPCB Anchored</span>
+      <span id="clock" style="font-size:12px; color:var(--text-secondary); margin-left:8px; border-left:1px solid var(--border-light); padding-left:12px;"></span>
+    </div>
+  </div>
+
+  <div class="metrics">
+    <div class="metric">
+      <div class="metric-label">FUSED PM2.5</div>
+      <div class="metric-val" id="m-pm25" style="color:var(--teal)">--</div>
+      <div class="metric-unit">µg/m³ (IDW)</div>
+      <div class="metric-delta" id="m-pm25d"></div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">FUSED PM10</div>
+      <div class="metric-val" id="m-pm10" style="color:var(--blue)">--</div>
+      <div class="metric-unit">µg/m³</div>
+      <div class="metric-delta" id="m-pm10d"></div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">NODES ACTIVE</div>
+      <div class="metric-val" id="m-nodes" style="color:var(--violet)">--</div>
+      <div class="metric-unit">of 7 total</div>
+      <div class="metric-delta" id="m-mode-badge"></div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">AQI (NAAQs)</div>
+      <div class="metric-val" id="m-aqi">--</div>
+      <div class="metric-unit" id="m-aqicat"></div>
+      <div class="metric-delta" id="m-aqid"></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <div class="panel-title">
+        <svg width="12" height="12" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="5" cy="5" r="1.5" fill="currentColor"/></svg>
+        Sensor Node Telemetry
+      </div>
+      <div id="node-list"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">
+        <svg width="12" height="12" viewBox="0 0 10 10"><rect x="1" y="3" width="8" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M3 3V2M7 3V2" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>
+        Event Stream & Alerts
+      </div>
+      <div id="alert-log"></div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-bottom:12px;">
+    <div class="panel-title" style="justify-content:space-between; margin-bottom:16px;">
+      <span>
+        <svg width="12" height="12" viewBox="0 0 10 10" style="margin-right:8px;"><rect x="1" y="1" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M3 5h4M5 3v4" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>
+        Spatial Heatmap — IDW Fused PM2.5
+      </span>
+      <button class="btn btn-alert" id="spike-btn" onclick="triggerSpike()">Simulate PM2.5 Spike ↗</button>
+    </div>
+    <canvas id="heatmap" class="map-canvas"></canvas>
+    <div style="display:flex; align-items:center; gap:10px; margin-top:12px; font-size:11px; color:var(--text-secondary);">
+      <span>0</span>
+      <div style="flex:1; height:6px; border-radius:3px; background:linear-gradient(to right, #0a0a0f, #00f0ff, #ffaa00, #ff0055, #b026ff);"></div>
+      <span>150+ µg/m³</span>
+      <div style="width:1px; height:12px; background:var(--border-light); margin:0 8px;"></div>
+      <span>Wind:</span>
+      <span class="wind-arrow" id="wind-arrow">↑</span>
+      <span id="wind-info" style="color:var(--text-primary); font-weight:600; font-family:var(--font-sans);"></span>
+    </div>
+  </div>
+
+  <div class="grid3">
+    <div class="panel">
+      <div class="panel-title">
+        <svg width="12" height="12" viewBox="0 0 10 10"><path d="M2 8L5 2L8 8" stroke="currentColor" stroke-width="1.1" fill="none" stroke-linejoin="round"/><path d="M3 6h4" stroke="currentColor" stroke-width="1.1"/></svg>
+        Federated Learning State
+      </div>
+      <div id="fl-panel"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">
+        <svg width="12" height="12" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M5 3v2l1.5 1.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>
+        CPCB Anchor Data (L0)
+      </div>
+      <div id="cpcb-panel"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">
+        <svg width="12" height="12" viewBox="0 0 10 10"><path d="M1 5h2l2-3 2 6 1-3h1" stroke="currentColor" stroke-width="1.1" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Network Trend (24H)
+      </div>
+      <div style="margin-top:8px; position:relative; height:130px;">
+        <canvas id="trendChart" role="img" aria-label="PM2.5 trend over last 24 hours"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title" style="justify-content:space-between; margin-bottom:8px;">
+      <span>Core System Log</span>
+      <span style="font-family:var(--font-mono); font-size:11px; font-weight:400;" id="log-ts"></span>
+    </div>
+    <div id="sys-log"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+  // Config & Palette matching the dark neon theme
+  const NODES = [
+    { id:'HUB-α', type:'major', name:'Sector 1 Gateway', lat:0.75, lng:0.3, base:38, gasCapable:true },
+    { id:'HUB-β', type:'major', name:'Sector 2 Gateway', lat:0.25, lng:0.65, base:52, gasCapable:true },
+    { id:'ND-01', type:'minor', name:'Edge Node 01', lat:0.55, lng:0.18, base:33 },
+    { id:'ND-02', type:'minor', name:'Edge Node 02', lat:0.82, lng:0.55, base:45 },
+    { id:'ND-03', type:'minor', name:'Edge Node 03', lat:0.45, lng:0.45, base:41 },
+    { id:'ND-04', type:'minor', name:'Edge Node 04', lat:0.15, lng:0.35, base:29 },
+    { id:'ND-05', type:'minor', name:'Edge Node 05', lat:0.60, lng:0.80, base:58 },
+  ];
+
+  const COLORS = { major:'#3388ff', minor:'#00f0ff', alert:'#ff0055', muted:'#a0a0b0' };
+  let nodeState = NODES.map(n => ({ ...n, pm25: n.base, pm10: n.base * 1.6, conf: 0.72 + Math.random()*0.24, mode:'normal', active: true, drift: (Math.random()-0.5)*0.04 }));
+  
+  let alertMode = false, alertNodeIdx = -1, alertCountdown = 0;
+  let ticks = 0, windDir = 220, windSpeed = 3.2;
+  let flRound = 3, flAccuracy = 0.78;
+  let logLines = [];
+  let pm25History = Array(24).fill(null).map((_,i) => 35 + Math.sin(i/4)*12 + Math.random()*6);
+  let trendChart = null;
+
+  // Utility logic
+  function pm25Color(v) {
+    if(v < 30) return 'var(--teal)';
+    if(v < 60) return 'var(--blue)';
+    if(v < 90) return 'var(--amber)';
+    if(v < 120) return 'var(--rose)';
+    return 'var(--violet)';
+  }
+
+  function aqi(pm25) {
+    if(pm25 < 12) return [Math.round(pm25*4.17), 'Good', 'var(--teal)'];
+    if(pm25 < 35.4) return [Math.round(51+(pm25-12)*2.1), 'Moderate', 'var(--amber)'];
+    if(pm25 < 55.4) return [Math.round(101+(pm25-35.4)*2.5), 'Sensitive', 'var(--amber)'];
+    if(pm25 < 150.4) return [Math.round(151+(pm25-55.4)*0.99), 'Unhealthy', 'var(--rose)'];
+    return [200, 'Very Unhealthy', 'var(--violet)'];
+  }
+
+  function idwFuse(nodes) {
+    let sumW = 0, sumWV = 0;
+    const cx = 0.5, cy = 0.5;
+    nodes.filter(n => n.active).forEach(n => {
+      const d = Math.sqrt((n.lat-cy)**2 + (n.lng-cx)**2) + 0.001;
+      const w = (1/(d*d)) * n.conf;
+      sumW += w; sumWV += w * n.pm25;
+    });
+    return sumW > 0 ? sumWV/sumW : 0;
+  }
+
+  function updateNodes() {
+    ticks++;
+    windDir += (Math.random()-0.5)*8;
+    windSpeed = Math.max(1, Math.min(8, windSpeed + (Math.random()-0.5)*0.5));
+
+    nodeState.forEach((n, i) => {
+      const noise = (Math.random()-0.5)*4;
+      const trend = Math.sin(ticks/20 + i)*3;
+      n.pm25 = Math.max(5, n.base + noise + trend + (alertMode && i===alertNodeIdx ? 80 : 0));
+      n.pm10 = n.pm25 * (1.5 + Math.random()*0.3);
+      n.conf = Math.min(0.99, n.conf + n.drift);
+      if(n.conf < 0.5) n.conf = 0.5; if(n.conf > 0.99) n.conf = 0.99;
+      n.mode = (alertMode && alertCountdown > 0 && i === alertNodeIdx) ? 'alert' : 'normal';
+    });
+
+    if(alertMode && alertCountdown > 0) {
+      alertCountdown--;
+      if(alertCountdown === 0) { alertMode = false; alertNodeIdx = -1; addLog('info','Alert mitigated — mesh returning to 5-min duty cycle'); }
+    }
+
+    if(ticks % 12 === 0) {
+      flRound++; flAccuracy = Math.min(0.97, flAccuracy + 0.004 + Math.random()*0.003);
+      addLog('fl', `FL Round ${flRound} aggregated — Global model accuracy ${(flAccuracy*100).toFixed(1)}%`);
+    }
+
+    const fpm = idwFuse(nodeState);
+    pm25History.push(Math.round(fpm));
+    if(pm25History.length > 24) pm25History.shift();
+  }
+
+  function addLog(type, msg) {
+    const now = new Date();
+    const ts = now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0')+':'+now.getSeconds().toString().padStart(2,'0');
+    logLines.unshift({ ts, type, msg });
+    if(logLines.length > 8) logLines.pop();
+  }
+
+  function triggerSpike() {
+    alertMode = true;
+    alertNodeIdx = Math.floor(Math.random()*nodeState.length);
+    alertCountdown = 15;
+    const nname = nodeState[alertNodeIdx].id;
+    addLog('crit', `Spike detected at ${nname} — broadcasting high-frequency wake signal via LoRa`);
+    addLog('warn', `Nodes bridging to ${nname} switching to 30-sec adaptive sampling`);
+  }
+
+  function renderAll() {
+    const fpm25 = Math.round(idwFuse(nodeState));
+    const fpm10 = Math.round(nodeState.filter(n=>n.active).reduce((a,n)=>a+n.pm10,0)/nodeState.filter(n=>n.active).length);
+    const [aqiVal, aqiCat, aqiColor] = aqi(fpm25);
+    const activeCount = nodeState.filter(n=>n.active).length;
+    const alertCount = alertMode ? 1 : 0; 
+
+    // Update Top Metrics
+    document.getElementById('m-pm25').textContent = fpm25;
+    document.getElementById('m-pm25').style.color = pm25Color(fpm25);
+    document.getElementById('m-pm25d').innerHTML = `<span style="color:${alertMode?'var(--rose)':'var(--text-secondary)'};font-size:11px;">${alertMode?'⚠ NETWORK ALERT':'▲ IDW weighted'}</span>`;
+    
+    document.getElementById('m-pm10').textContent = fpm10;
+    document.getElementById('m-nodes').textContent = activeCount;
+    document.getElementById('m-mode-badge').innerHTML = alertCount > 0 
+      ? `<span class="mode-badge mode-alert">Alert Mode Active</span>` 
+      : `<span class="mode-badge mode-normal">Sys Nominal</span>`;
+    
+    document.getElementById('m-aqi').textContent = aqiVal;
+    document.getElementById('m-aqi').style.color = aqiColor;
+    document.getElementById('m-aqicat').textContent = aqiCat;
+    document.getElementById('m-aqid').innerHTML = `<span style="color:${aqiColor};">${aqiCat}</span>`;
+
+    // Time & Wind
+    document.getElementById('clock').textContent = new Date().toLocaleTimeString();
+    const windDeg = windDir % 360;
+    document.getElementById('wind-arrow').style.transform = `rotate(${windDeg}deg)`;
+    document.getElementById('wind-info').textContent = `${Math.round(windDeg)}° @ ${windSpeed.toFixed(1)} m/s`;
+
+    // Node List Render
+    document.getElementById('node-list').innerHTML = nodeState.map(n => {
+      const col = n.type==='major' ? COLORS.major : (n.mode==='alert' ? COLORS.alert : COLORS.minor);
+      const confPct = Math.round(n.conf*100);
+      return `<div class="node-row">
+        <div class="node-dot" style="background:${col}; ${n.mode==='alert'?'box-shadow:var(--glow-rose);':''}"></div>
+        <div style="flex:1;">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="node-name">${n.id}</span>
+            <span class="tag ${n.type==='major'?'tag-blue':'tag-teal'}" style="font-size:8px;">${n.type}</span>
+            ${n.mode==='alert'?'<span class="tag tag-rose" style="font-size:8px;">ACTV</span>':''}
+          </div>
+          <div class="conf-bar"><div class="conf-fill" style="width:${confPct}%;background:${col};"></div></div>
+        </div>
+        <div style="text-align:right;">
+          <div class="node-val" style="color:${pm25Color(n.pm25)};">${Math.round(n.pm25)} µg</div>
+          <div class="node-conf">RSSI/Conf ${confPct}%</div>
+        </div>
+      </div>`;
+    }).join('');
+
+    // Alerts
+    const al = document.getElementById('alert-log');
+    if(alertMode) {
+      al.innerHTML = `<div class="alert-box alert-crit">⚠ CRITICAL EVENT DETECTED — Mesh switching routing paths (${alertCountdown} ticks remaining)</div>` +
+      logLines.slice(0,3).map(l=>`<div class="log-line"><span class="log-time">${l.ts}</span><span class="log-${l.type}">${l.msg}</span></div>`).join('');
+    } else {
+      const alertLogs = logLines.filter(l=>l.type!=='fl').slice(0,3);
+      const recentFl = logLines.filter(l=>l.type==='fl')[0];
+      al.innerHTML = (alertLogs.length === 0 ? '<div class="alert-box alert-normal">Routing tables stable — 5-min intervals</div>' : '') +
+        alertLogs.map(l=>`<div class="log-line"><span class="log-time">${l.ts}</span><span class="log-${l.type}">${l.msg}</span></div>`).join('') +
+        (recentFl ? `<div class="log-line"><span class="log-time">${recentFl.ts}</span><span class="log-fl">${recentFl.msg}</span></div>` : '');
+    }
+
+    // Federated Learning Panel
+    document.getElementById('fl-panel').innerHTML = `
+      <div class="progress-row"><span class="progress-label">Global Acc</span><div class="progress-bar"><div class="progress-fill" style="width:${Math.round(flAccuracy*100)}%;background:var(--violet);"></div></div><span class="progress-val" style="color:var(--violet);">${(flAccuracy*100).toFixed(1)}%</span></div>
+      <div class="progress-row"><span class="progress-label">${nodeState[0].id} Δw</span><div class="progress-bar"><div class="progress-fill" style="width:${Math.round(nodeState[0].conf*100)}%;background:var(--blue);"></div></div><span class="progress-val">${Math.round(nodeState[0].conf*100)}%</span></div>
+      <div class="progress-row"><span class="progress-label">${nodeState[1].id} Δw</span><div class="progress-bar"><div class="progress-fill" style="width:${Math.round(nodeState[1].conf*100)}%;background:var(--blue);"></div></div><span class="progress-val">${Math.round(nodeState[1].conf*100)}%</span></div>
+      <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border-light);">
+        ${[3,4,5,6,7].map(r=>
+          `<div class="fl-round"><span style="color:var(--text-secondary);">Epoch ${r}</span><span style="color:${r<=flRound?'var(--violet)':'var(--text-secondary)'}; font-family:var(--font-mono);">${r<=flRound ? (0.74+r*0.004).toFixed(3) : '—'}</span><span style="color:var(--text-secondary);">${r===flRound?'← active':r<flRound?'✓':''}</span></div>`
+        ).join('')}
+      </div>
+      <div style="margin-top:10px; font-size:11px; color:var(--text-secondary); font-family:var(--font-sans);">FedAvg cycle: 6h · Edge Model: INT8 MLP ≤64n</div>`;
+
+    // CPCB Anchor Panel
+    const refPm25 = Math.round(fpm25 * 0.92 + 2);
+    const refPm10 = Math.round(fpm10 * 0.94 + 1.5);
+    document.getElementById('cpcb-panel').innerHTML = `
+      <div style="font-size:11px; color:var(--text-secondary); margin-bottom:10px;">Reference API · sync -47m</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
+        <div style="background:rgba(255,255,255,0.03); border:1px solid var(--border-light); border-radius:var(--radius-md); padding:12px;">
+          <div style="font-size:11px; color:var(--text-secondary); margin-bottom:4px;">API PM2.5</div>
+          <div style="font-size:20px; font-weight:700; color:var(--text-primary);">${refPm25}</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.03); border:1px solid var(--border-light); border-radius:var(--radius-md); padding:12px;">
+          <div style="font-size:11px; color:var(--text-secondary); margin-bottom:4px;">API PM10</div>
+          <div style="font-size:20px; font-weight:700; color:var(--text-primary);">${refPm10}</div>
+        </div>
+      </div>
+      <div style="font-size:11px; color:var(--text-secondary); margin-bottom:8px;">Auto-Calibration Matrix:</div>
+      ${nodeState.filter(n=>n.type==='major').map(n=>`
+        <div class="progress-row"><span class="progress-label" style="min-width:60px;">${n.id}</span>
+        <div class="progress-bar"><div class="progress-fill" style="width:${Math.round(n.conf*100)}%;background:var(--teal);"></div></div>
+        <span class="progress-val" style="color:var(--teal);">×${(0.92+n.conf*0.08).toFixed(3)}</span></div>`).join('')}
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+        <span class="cpcb-pill">NO₂: ${(30+Math.random()*3).toFixed(1)}</span>
+        <span class="cpcb-pill">SO₂: ${(12+Math.random()*2).toFixed(1)}</span>
+        <span class="cpcb-pill">O₃: ${(45+Math.random()*4).toFixed(1)}</span>
+      </div>`;
+
+    // System Logs
+    document.getElementById('log-ts').textContent = new Date().toLocaleTimeString();
+    document.getElementById('sys-log').innerHTML = logLines.slice(0,6).map(l=>
+      `<div class="log-line"><span class="log-time">${l.ts}</span><span class="log-${l.type==='crit'?'crit':l.type==='warn'?'warn':l.type==='fl'?'fl':''}" style="${l.type==='fl'?'color:var(--violet);':''}">${l.msg}</span></div>`
+    ).join('') || '<div style="font-size:12px;color:var(--text-secondary);padding:8px 0;">No events yet — system nominal</div>';
+
+    drawHeatmap();
+    updateTrend();
+  }
+
+  function drawHeatmap() {
+    const canvas = document.getElementById('heatmap');
+    if(!canvas) return;
+    const W = canvas.offsetWidth || 400, H = 260;
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    
+    // Deep neon base
+    ctx.fillStyle = '#050508';
+    ctx.fillRect(0,0,W,H);
+
+    const res = 45; // Pixelation resolution for retro/terminal vibe
+    for(let ix=0; ix<res; ix++) {
+      for(let iy=0; iy<res; iy++) {
+        const nx = ix/res, ny = iy/res;
+        let sumW=0, sumWV=0;
+        nodeState.filter(n=>n.active).forEach(n => {
+          const d = Math.sqrt((n.lat-ny)**2+(n.lng-nx)**2)+0.001;
+          const w = (1/(d*d))*n.conf;
+          sumW+=w; sumWV+=w*n.pm25;
+        });
+        const val = sumW>0 ? sumWV/sumW : 0;
+        const t = Math.min(1, val/130);
+        
+        let r,g,b;
+        // Neon color map mapping
+        if(t<0.25) { r=0; g=Math.round(t*4*240); b=Math.round(t*4*255); } // Black to Teal
+        else if(t<0.5) { r=Math.round((t-0.25)*4*255); g=240-Math.round((t-0.25)*4*70); b=255-Math.round((t-0.25)*4*255); } // Teal to Amber
+        else if(t<0.75) { r=255; g=170-Math.round((t-0.5)*4*170); b=Math.round((t-0.5)*4*85); } // Amber to Rose
+        else { r=255-Math.round((t-0.75)*4*79); g=0; b=85+Math.round((t-0.75)*4*170); } // Rose to Violet
+
+        ctx.fillStyle = `rgba(${r},${g},${b},0.35)`; // Slight opacity for glowing effect
+        ctx.fillRect(Math.round(ix*W/res), Math.round(iy*H/res), Math.ceil(W/res)+1, Math.ceil(H/res)+1);
+      }
+    }
+
+    // Draw Nodes
+    nodeState.forEach(n => {
+      const x = n.lng*W, y = n.lat*H;
+      const col = n.type==='major' ? '#3388ff' : (n.mode==='alert' ? '#ff0055' : '#00f0ff');
+      
+      // Glow ring
+      if(n.mode==='alert' || n.type==='major') {
+        ctx.beginPath(); ctx.arc(x,y, n.mode==='alert'?16:12, 0, Math.PI*2);
+        ctx.fillStyle = n.mode==='alert' ? 'rgba(255,0,85,0.2)' : 'rgba(51,136,255,0.15)';
+        ctx.fill();
+      }
+
+      ctx.beginPath(); ctx.arc(x,y,n.type==='major'?6:4,0,Math.PI*2);
+      ctx.fillStyle = '#13131a';
+      ctx.fill();
+      ctx.strokeStyle = col; ctx.lineWidth = n.mode==='alert'?3:2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#fff';
+      ctx.font = '10px "JetBrains Mono"'; ctx.textAlign='center';
+      ctx.fillText(n.id, x, y-12);
+    });
+
+    // Wind Vector
+    const windRad = (windDir-90) * Math.PI/180;
+    const cx=W*0.9, cy2=H*0.15, len=25;
+    ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(cx,cy2); ctx.lineTo(cx+Math.cos(windRad)*len, cy2+Math.sin(windRad)*len); ctx.stroke();
+    
+    ctx.fillStyle = 'rgba(255,255,255,0.8)';
+    ctx.beginPath(); const tx=cx+Math.cos(windRad)*len, ty=cy2+Math.sin(windRad)*len;
+    const ar=Math.atan2(ty-cy2,tx-cx);
+    ctx.moveTo(tx,ty); ctx.lineTo(tx-8*Math.cos(ar-0.4),ty-8*Math.sin(ar-0.4)); ctx.lineTo(tx-8*Math.cos(ar+0.4),ty-8*Math.sin(ar+0.4)); ctx.closePath(); ctx.fill();
+    ctx.font='10px "JetBrains Mono"'; ctx.textAlign='right';
+    ctx.fillText(`${Math.round(windSpeed*10)/10}m/s`, cx-8, cy2+4);
+  }
+
+  function updateTrend() {
+    if(!trendChart) return;
+    const lbl = pm25History.map((_,i) => {
+      const h = new Date().getHours() - 23 + i;
+      return ((h+24)%24).toString().padStart(2,'0')+':00';
+    });
+    trendChart.data.labels = lbl;
+    trendChart.data.datasets[0].data = pm25History;
+    
+    const currVal = pm25History[pm25History.length-1];
+    let strokeCol = '#00f0ff';
+    if(currVal>60) strokeCol = '#ffaa00';
+    if(currVal>120) strokeCol = '#ff0055';
+
+    trendChart.data.datasets[0].borderColor = strokeCol;
+    trendChart.update('none');
+  }
+
+  function initTrend() {
+    const canvas = document.getElementById('trendChart');
+    if(!canvas || !window.Chart) return;
+    
+    // Create gradient fill
+    const ctx = canvas.getContext('2d');
+    const gradient = ctx.createLinearGradient(0, 0, 0, 130);
+    gradient.addColorStop(0, 'rgba(0, 240, 255, 0.4)');
+    gradient.addColorStop(1, 'rgba(0, 240, 255, 0.0)');
+
+    trendChart = new Chart(canvas, {
+      type:'line',
+      data:{
+        labels: pm25History.map((_,i)=>i),
+        datasets:[{
+          label:'PM2.5', data: pm25History,
+          borderColor:'#00f0ff', borderWidth:2,
+          pointBackgroundColor: '#00f0ff', pointRadius: 0, pointHoverRadius: 4,
+          fill:true, backgroundColor: gradient, tension:0.4
+        }]
+      },
+      options:{
+        responsive:true, maintainAspectRatio:false,
+        plugins:{ legend:{display:false}, tooltip:{
+          backgroundColor: '#13131a', titleFont:{family:'JetBrains Mono'}, bodyFont:{family:'JetBrains Mono'},
+          borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1,
+          callbacks:{ label: ctx=>`PM2.5: ${Math.round(ctx.raw)} µg/m³` }
+        }},
+        scales:{
+          x:{ display:false },
+          y:{ 
+            display:true, 
+            ticks:{ color: '#a0a0b0', font:{size:10, family:'JetBrains Mono'}, maxTicksLimit:4, callback:v=>v+'µg' }, 
+            grid:{ color: 'rgba(255,255,255,0.05)' }, border:{display:false} 
+          }
+        }
+      }
+    });
+  }
+
+  // Boot sequence
+  window.addEventListener('DOMContentLoaded', () => {
+    addLog('info','Mesh gateways activated — 7 nodes online');
+    addLog('info','CPCB anchor API handshaked');
+    addLog('fl','Federated global model synced to edge layer');
+    
+    setTimeout(()=>{ initTrend(); renderAll(); }, 150);
+    setInterval(()=>{ updateNodes(); renderAll(); }, 2000);
+  });
+</script>
+</body>
+</html>
